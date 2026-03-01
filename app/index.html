@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>BarCount — Inventory</title>
+  <meta name="description" content="Offline bar inventory counting app.">
+  <meta name="theme-color" content="#d4873f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1>BarCount</h1>
+    <span id="onlineStatus" class="offline-badge online">Online</span>
+  </header>
+
+  <!-- Screen: Catalog -->
+  <div id="screenCatalog" class="screen active">
+    <div class="flex" style="justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 class="section-title" style="margin:0;">Item Catalog</h2>
+      <button class="btn btn-primary btn-sm" onclick="openAddItem()">+ Add Item</button>
+    </div>
+    <div class="category-tabs" id="catalogTabs"></div>
+    <div id="catalogList"></div>
+    <div id="catalogEmpty" class="empty-state hidden">
+      <div class="icon">📦</div>
+      <p>No items yet. Add your first item to get started.</p>
+    </div>
+  </div>
+
+  <!-- Screen: Count -->
+  <div id="screenCount" class="screen">
+    <div id="noActiveCount">
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>No active count session.</p>
+        <button class="btn btn-primary mt-3" onclick="startNewCount()">Start New Count</button>
+      </div>
+    </div>
+    <div id="activeCount" class="hidden">
+      <div class="flex" style="justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div>
+          <h2 class="section-title" style="margin:0;">Counting</h2>
+          <span id="countDate" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-secondary btn-sm" onclick="saveCurrentCount()">Save</button>
+          <button class="btn btn-primary btn-sm" onclick="finishCount()">Finish</button>
+        </div>
+      </div>
+      <div class="category-tabs" id="countTabs"></div>
+      <div id="countList"></div>
+    </div>
+  </div>
+
+  <!-- Screen: History -->
+  <div id="screenHistory" class="screen">
+    <h2 class="section-title">Count History</h2>
+    <div id="historyList"></div>
+    <div id="historyEmpty" class="empty-state hidden">
+      <div class="icon">📅</div>
+      <p>No past counts yet. Start your first count session.</p>
+    </div>
+  </div>
+
+  <!-- Screen: Export -->
+  <div id="screenExport" class="screen">
+    <h2 class="section-title">Export</h2>
+    <div class="card">
+      <label>Select a saved count</label>
+      <select id="exportSelect" style="margin-bottom:12px;"></select>
+      <div class="flex gap-2">
+        <button class="btn btn-secondary btn-block" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-primary btn-block" onclick="exportPDF()">Export PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showScreen('Catalog', this)">
+      <span class="icon">📦</span>Catalog
+    </button>
+    <button class="nav-btn" onclick="showScreen('Count', this)">
+      <span class="icon">📋</span>Count
+    </button>
+    <button class="nav-btn" onclick="showScreen('History', this)">
+      <span class="icon">📅</span>History
+    </button>
+    <button class="nav-btn" onclick="showScreen('Export', this)">
+      <span class="icon">📤</span>Export
+    </button>
+  </nav>
+
+  <!-- Modal: Add/Edit Item -->
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2 id="modalTitle">Add Item</h2>
+      <div class="form-group">
+        <label>Item Name</label>
+        <input type="text" id="itemName" placeholder="e.g. Absolut Vodka 70cl">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="itemCategory">
+          <option value="Spirits">Spirits</option>
+          <option value="Wines">Wines</option>
+          <option value="Beers & Kegs">Beers & Kegs</option>
+          <option value="Soft Drinks">Soft Drinks</option>
+          <option value="Mixers">Mixers</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Unit</label>
+        <select id="itemUnit">
+          <option value="bottle">Bottle</option>
+          <option value="cl">Centiliter (cl)</option>
+          <option value="keg">Keg</option>
+          <option value="box">Box</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Par Level (expected stock)</label>
+        <input type="number" id="itemPar" placeholder="e.g. 5" min="0" step="0.5">
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button class="btn btn-secondary btn-block" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-block" id="modalSaveBtn" onclick="saveItem()">Add</button>
+      </div>
+      <button id="modalDeleteBtn" class="btn btn-danger btn-block mt-2 hidden" onclick="deleteItem()">Delete Item</button>
+    </div>
+  </div>
+
+  <!-- Modal: View Count Detail -->
+  <div id="modalCountDetail" class="modal-overlay hidden" onclick="closeCountDetail(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2 id="detailTitle">Count Detail</h2>
+      <div id="detailContent"></div>
+      <div class="flex gap-2 mt-3">
+        <button class="btn btn-secondary btn-block" onclick="closeCountDetail()">Close</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSession()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

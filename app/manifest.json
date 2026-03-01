@@ -1,0 +1,18 @@
+{
+  "name": "Bar Inventory Count",
+  "short_name": "BarCount",
+  "description": "Offline bar stock counting app. Count bottles, export CSV & PDF.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#0d0907",
+  "theme_color": "#d4873f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230d0907' width='100' height='100' rx='20'/><text y='68' x='50' text-anchor='middle' font-size='50'>🍾</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
